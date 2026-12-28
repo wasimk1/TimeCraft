@@ -36,9 +36,16 @@ export class App {
       if (this.mode === 'date')
         this.dateResult = dateDifference(this.startDate, this.endDate, this.includeEndDay);
       else this.timeResult = timeDifference(this.startTime, this.endTime);
+      this.showResult();
     } catch (error) {
       this.error = (error as Error).message;
     }
+  }
+  // On small screens the result sits below the form, so bring it into view.
+  private showResult() {
+    setTimeout(() =>
+      document.getElementById('result')?.scrollIntoView?.({ behavior: 'smooth', block: 'nearest' }),
+    );
   }
   reset() {
     this.clearResult();

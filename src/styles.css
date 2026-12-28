@@ -3,51 +3,27 @@
 }
 body {
   margin: 0;
-  color: #223327;
-  background: #f5f8f5;
-  font-family: 'Segoe UI', Arial, sans-serif;
-  -webkit-font-smoothing: antialiased;
+  min-height: 100vh;
+  color: #000;
+  background: #008080;
+  font-family: Tahoma, 'MS Sans Serif', Verdana, sans-serif;
 }
 button,
 input {
   font: inherit;
 }
-button,
-a,
-input {
-  -webkit-tap-highlight-color: transparent;
-}
 button {
   cursor: pointer;
+  color: #000;
 }
 button:focus-visible,
-a:focus-visible,
 input:focus-visible {
-  outline: 3px solid #386943;
-  outline-offset: 4px;
+  outline: 2px dotted #000;
+  outline-offset: -5px;
 }
-button {
-  color: inherit;
-}
-button:disabled {
-  cursor: default;
-}
-::selection {
-  background: #ffe800;
-}
-button {
-  transition:
-    background 0.18s,
-    transform 0.18s;
-}
-button:hover {
-  transform: translateY(-1px);
-}
-@media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
-    animation: none !important;
-    transition: none !important;
-  }
+
+/* Windows 7 Aero */
+body {
+  background: radial-gradient(circle at 50% 30%, #6fc0ee, #1d6fb8 55%, #0b3b6f) fixed;
+  font-family: 'Segoe UI', Tahoma, sans-serif;
 }
