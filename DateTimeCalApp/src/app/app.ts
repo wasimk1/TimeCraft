@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DecimalPipe } from '@angular/common';
 import { dateDifference, timeDifference, timeSeconds } from './calculations';
@@ -8,7 +8,34 @@ import { dateDifference, timeDifference, timeSeconds } from './calculations';
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
-export class App {
+export class App implements OnInit, OnDestroy {
+  private readonly zones = [
+    { city: 'Mumbai', timeZone: 'Asia/Kolkata' },
+    { city: 'Dubai', timeZone: 'Asia/Dubai' },
+  ].map(({ city, timeZone }) => ({
+    city,
+    formatter: new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: true,
+    }),
+  }));
+  // A signal makes the view refresh on every tick, with or without Zone.js.
+  readonly clocks = signal(this.readClocks());
+  private timer?: ReturnType<typeof setInterval>;
+
+  ngOnInit() {
+    this.timer = setInterval(() => this.clocks.set(this.readClocks()), 1000);
+  }
+  ngOnDestroy() {
+    clearInterval(this.timer);
+  }
+  private readClocks() {
+    const now = new Date();
+    return this.zones.map(({ city, formatter }) => ({ city, time: formatter.format(now) }));
+  }
   readonly timeFields = [
     { key: 'startTime', label: 'Start time' },
     { key: 'endTime', label: 'End time' },

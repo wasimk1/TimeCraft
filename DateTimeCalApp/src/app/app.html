@@ -2,6 +2,13 @@
   <header>
     <h1><span class="logo" aria-hidden="true">◷</span>TimeCraft</h1>
     <p>Find the gap between two dates or times.</p>
+    <div class="clocks">
+      @for (clock of clocks(); track clock.city) {
+        <span
+          >{{ clock.city }} <strong>{{ clock.time }}</strong></span
+        >
+      }
+    </div>
   </header>
 
   <div class="tabs" role="group" aria-label="Choose a calculator">
