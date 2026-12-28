@@ -285,3 +285,25 @@ input[type='time'] {
   border: 1px solid #d8d29a;
   border-radius: 3px;
 }
+
+header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.clocks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.clocks span {
+  padding: 2px 8px;
+  border: 1px solid #7ba7cc;
+  border-radius: 3px;
+  background: #fff;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
