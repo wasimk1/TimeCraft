@@ -28,6 +28,18 @@
     >
       Times
     </button>
+    <div class="format">
+      <span aria-hidden="true">12 hr</span>
+      <button
+        type="button"
+        role="switch"
+        class="switch"
+        aria-label="Use 24 hour format"
+        [attr.aria-checked]="!hour12()"
+        (click)="setHour12(!hour12())"
+      ></button>
+      <span aria-hidden="true">24 hr</span>
+    </div>
   </div>
 
   <div class="workspace">
@@ -69,19 +81,13 @@
           } @else {
             @for (field of timeFields; track field.key) {
               <div class="time-field">
-                <label [for]="field.key"
-                  >{{ field.label }}
-                  <input
-                    [id]="field.key"
-                    type="time"
-                    step="1"
-                    [name]="field.key"
-                    [(ngModel)]="this[field.key]"
-                    (ngModelChange)="clearResult()"
-                    aria-describedby="calculation-note error"
-                    required
-                  />
-                </label>
+                <span class="time-label">{{ field.label }}</span>
+                <app-time-field
+                  [label]="field.label"
+                  [value]="this[field.key]"
+                  [hour12]="hour12()"
+                  (valueChange)="this[field.key] = $event; clearResult()"
+                />
                 <div class="quick" role="group" [attr.aria-label]="field.label + ' quick fill'">
                   <button type="button" (click)="quickFill(field.key, 0)">Now</button>
                   <button type="button" (click)="quickFill(field.key, 30)">+30 min</button>
@@ -160,7 +166,8 @@
       } @else if (mode === 'time' && timeResult; as result) {
         <div class="result-content">
           <p class="date-range">
-            {{ startTime }} → {{ endTime }}{{ result.overnight ? ' (next day)' : '' }}
+            {{ formatTime(startTime) }} → {{ formatTime(endTime)
+            }}{{ result.overnight ? ' (next day)' : '' }}
           </p>
           <div class="time-number">
             {{ result.hours }}<small>h</small> {{ result.minutes }}<small>m</small>

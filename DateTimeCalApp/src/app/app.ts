@@ -1,40 +1,63 @@
-import { Component, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, computed, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { DecimalPipe } from '@angular/common';
 import { dateDifference, timeDifference, timeSeconds } from './calculations';
+import { TimeField } from './time-field';
+const FORMAT_KEY = 'timecraft-hour-format';
+function readHour12() {
+  try {
+    return localStorage.getItem(FORMAT_KEY) !== '24';
+  } catch {
+    return true;
+  }
+}
+
 @Component({
   selector: 'app-root',
-  imports: [FormsModule, DecimalPipe],
+  imports: [FormsModule, DecimalPipe, TimeField],
   templateUrl: './app.html',
   styleUrl: './app.css',
 })
 export class App implements OnInit, OnDestroy {
-  private readonly zones = [
-    { city: 'Mumbai', timeZone: 'Asia/Kolkata' },
-    { city: 'Dubai', timeZone: 'Asia/Dubai' },
-  ].map(({ city, timeZone }) => ({
-    city,
-    formatter: new Intl.DateTimeFormat('en-US', {
-      timeZone,
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hour12: true,
-    }),
-  }));
-  // A signal makes the view refresh on every tick, with or without Zone.js.
-  readonly clocks = signal(this.readClocks());
+  readonly hour12 = signal(readHour12());
+  private readonly now = signal(new Date());
+  // Recalculated on every tick and whenever the 12/24 hour choice changes.
+  readonly clocks = computed(() =>
+    [
+      { city: 'Mumbai', timeZone: 'Asia/Kolkata' },
+      { city: 'Dubai', timeZone: 'Asia/Dubai' },
+    ].map(({ city, timeZone }) => ({
+      city,
+      time: new Intl.DateTimeFormat('en-US', {
+        timeZone,
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        hourCycle: this.hour12() ? 'h12' : 'h23',
+      }).format(this.now()),
+    })),
+  );
   private timer?: ReturnType<typeof setInterval>;
 
   ngOnInit() {
-    this.timer = setInterval(() => this.clocks.set(this.readClocks()), 1000);
+    this.timer = setInterval(() => this.now.set(new Date()), 1000);
   }
   ngOnDestroy() {
     clearInterval(this.timer);
   }
-  private readClocks() {
-    const now = new Date();
-    return this.zones.map(({ city, formatter }) => ({ city, time: formatter.format(now) }));
+  setHour12(value: boolean) {
+    this.hour12.set(value);
+    try {
+      localStorage.setItem(FORMAT_KEY, value ? '12' : '24');
+    } catch {
+      // Storage can be blocked; the choice then lasts until reload.
+    }
+  }
+  formatTime(value: string) {
+    if (!this.hour12() || !value) return value;
+    const [h, m, sec = '00'] = value.split(':');
+    const hours = Number(h);
+    return `${String(hours % 12 || 12).padStart(2, '0')}:${m}:${sec} ${hours < 12 ? 'AM' : 'PM'}`;
   }
   readonly timeFields = [
     { key: 'startTime', label: 'Start time' },
