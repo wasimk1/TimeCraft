@@ -307,3 +307,46 @@ header {
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+
+.time-label {
+  font-size: 13px;
+}
+.format {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.tabs .format .switch {
+  position: relative;
+  min-width: 44px;
+  width: 44px;
+  min-height: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: #3c7fb1;
+}
+.switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  transition: left 0.15s;
+}
+.switch[aria-checked='true']::after {
+  left: 23px;
+}
+@media (max-width: 640px) {
+  .tabs button:not(.switch) {
+    min-width: 0;
+  }
+}
