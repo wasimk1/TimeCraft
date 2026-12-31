@@ -24,7 +24,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
           [value]="parts()?.[field.part] ?? ''"
           (focus)="box.select()"
           (click)="box.select()"
-          (input)="type(field.part, box)"
+          (input)="digitsOnly(box)"
           (change)="commit(field.part, box)"
         />
       }
@@ -34,6 +34,7 @@ const pad = (n: number) => String(n).padStart(2, '0');
           class="period"
           [attr.aria-label]="label() + ' ' + period() + ', switch AM or PM'"
           (click)="togglePeriod()"
+          (keydown)="periodKey($event)"
         >
           {{ period() }}
         </button>
@@ -109,12 +110,8 @@ export class TimeField {
     Number(this.current().split(':')[0]) < 12 ? 'AM' : 'PM',
   );
 
-  /** Keeps digits only and jumps to the next box once two are typed. */
-  type(part: Part, box: HTMLInputElement) {
+  digitsOnly(box: HTMLInputElement) {
     box.value = box.value.replace(/\D/g, '');
-    if (box.value.length < 2 || !this.commit(part, box)) return;
-    const boxes = Array.from(box.parentElement!.querySelectorAll('input'));
-    boxes[boxes.indexOf(box) + 1]?.focus();
   }
 
   /** Saves a valid number; otherwise puts the previous one back. */
@@ -123,16 +120,24 @@ export class TimeField {
     const [min, max] = part !== 'hour' ? [0, 59] : this.hour12() ? [1, 12] : [0, 23];
     if (!box.value || n < min || n > max) {
       box.value = this.parts()?.[part] ?? '';
-      box.select();
-      return false;
+      if (document.activeElement === box) box.select();
+      return;
     }
     box.value = pad(n);
     this.emit({ [part]: box.value }, this.period());
-    return true;
+    // Fill the other boxes now, before Tab selects one. A later fill would drop that selection.
+    const boxes = box.parentElement!.querySelectorAll('input');
+    this.fields.forEach((field, i) => (boxes[i].value = this.parts()![field.part]));
   }
 
   togglePeriod() {
     this.emit({}, this.period() === 'AM' ? 'PM' : 'AM');
+  }
+
+  periodKey(event: KeyboardEvent) {
+    const key = event.key.toLowerCase();
+    if (key !== 'a' && key !== 'p') return;
+    this.emit({}, key === 'a' ? 'AM' : 'PM');
   }
 
   private emit(change: Partial<Record<Part, string>>, period: Period) {
