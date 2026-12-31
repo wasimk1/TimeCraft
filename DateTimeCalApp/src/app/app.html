@@ -71,6 +71,7 @@
               <div class="quick">
                 <button
                   type="button"
+                  tabindex="-1"
                   (click)="setEndDateToday()"
                   aria-label="Set end date to today"
                 >
@@ -89,10 +90,16 @@
                   (valueChange)="this[field.key] = $event; clearResult()"
                 />
                 <div class="quick" role="group" [attr.aria-label]="field.label + ' quick fill'">
-                  <button type="button" (click)="quickFill(field.key, 0)">Now</button>
-                  <button type="button" (click)="quickFill(field.key, 30)">+30 min</button>
-                  <button type="button" (click)="quickFill(field.key, 60)">+1 hour</button>
-                  <button type="button" (click)="quickFill(field.key, 480)">+8 hours</button>
+                  <button type="button" tabindex="-1" (click)="quickFill(field.key, 0)">Now</button>
+                  <button type="button" tabindex="-1" (click)="quickFill(field.key, 30)">
+                    +30 min
+                  </button>
+                  <button type="button" tabindex="-1" (click)="quickFill(field.key, 60)">
+                    +1 hour
+                  </button>
+                  <button type="button" tabindex="-1" (click)="quickFill(field.key, 480)">
+                    +8 hours
+                  </button>
                 </div>
               </div>
             }
